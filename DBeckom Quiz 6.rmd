@@ -1,0 +1,289 @@
+---
+title: "WK8 Quiz"
+output: html_document
+Name:Diamond Beckom
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE) 
+
+rm(list = ls())          # clear workspace
+set.seed(42)             # make results reproducible
+install.packages("ggplot2", quiet = TRUE)  # install if needed
+library(ggplot2)
+
+
+```
+
+DataVille is a vibrant mid-sized town of 50,000 residents known for its coffee shops, tech startups, diverse neighborhoods, community events, and data-driven decision-making. The town has five major schools, a local hospital, 10 unique neighborhoods, a popular gym chain, and a highly active town council that loves statistics.
+
+As the town’s official Data Analyst, YOU are constantly asked to gather data, choose the right sampling methods, run simulations in R, and help leaders make informed decisions about health, education, business, and community services. Have fun!
+
+---
+
+1. The owner of Bean There Café wants to know the average number of hours residents spend in the café per week. She surveys 150 residents chosen at random from the town.
+
+a) What is the population?
+50,000 residents
+
+b) What is the sample?
+The 150 randomly surveyed residents
+
+c) Why can we not just measure all 50,000 residents?
+It’s costly, time-consuming, and impractical; people won’t all respond, and the café needs answers sooner.
+
+---
+
+2. DataVille High School surveys all 1,200 students and finds that 68% plan to attend college.
+
+a) Is 68% a statistic or a parameter? Why?
+68% is a parameter because they surveyed all 1,200 students (the entire population of interest).
+
+b) What would make it the other one?
+It would be a statistic if they only surveyed a subset of students.
+
+---
+
+3. The DataVille Hospital divides patients into departments (Cardiology, Pediatrics, Oncology, Surgery) and randomly selects 25 patients from each department to measure wait times.
+
+a) What sampling method is this?
+Stratified sampling (departments are strata).
+
+b) Why is this a good method in this situation?
+It's a good method here because wait times likely differ by department; sampling equally within each department guarantees representation and tighter comparisons.
+
+---
+
+4. The manager of FlexFit Gym stands at the front desk and surveys the first 20 people who walk in about their workout habits.
+
+a) What sampling method is this?
+Convenience sampling
+
+b) What is a potential problem with this method?
+Potential problem: time-of-day and self-selection bias (early arrivals or heavy gym users are overrepresented).
+
+c) How could you collect a random sample instead?
+Better: draw a random list from the full member roster and invite a random subset (with reminders), or sample every k-th check-in across multiple days and times using a random start.
+
+---
+
+5. DataVille Tech has 500 employees listed in alphabetical order.
+The HR department wants to survey employees about remote work satisfaction.
+
+They decide to select every 10th employee, starting at a random position.
+
+a) Choose a random starting position between 1 and 10.
+b) Select every 10th employee from that point.
+
+```{r}
+set.seed(42)  # makes the random start reproducible
+employees <- 1:500
+
+# Choose a random starting position between 1 and 10
+start <- sample(1:10, 1)
+
+# Select every 10th employee starting from that point
+sys_sample <- seq(from = start, to = 500, by = 10)
+
+# View results
+start
+head(sys_sample)
+length(sys_sample)  # should be about 50 employees
+
+
+Why might systematic sampling be more efficient than simple random sampling in this case? Provide your answer below.
+
+It’s simple to implement, spreads selections across the roster automatically, reduces bookkeeping/duplication, and is fast—especially when the list isn’t ordered in a way that creates periodic patterns.
+
+---
+
+6. DataVille High School has 300 freshmen and 200 seniors. The principal wants to survey 15 students from each grade about study habits.
+
+a) What sampling method is being used?
+  Stratified sampling (strata = grade)
+  
+b) Why is this method appropriate?
+  Appropriate because study habits may differ by grade; taking 15 from each gives balanced, comparable groups.
+  
+```{r}
+students <- data.frame(
+  ID = 1:500,
+  grade = c(rep("Freshman", 300), rep("Senior", 200))
+)
+
+sample_fresh <- with(subset(students, grade == "Freshman"),
+                     sample(ID, 15, replace = FALSE))
+sample_sen   <- with(subset(students, grade == "Senior"),
+                     sample(ID, 15, replace = FALSE))
+
+sample_ids <- sort(c(sample_fresh, sample_sen))
+sample_ids
+```
+
+Why does stratified sampling give more reliable results than simple random sampling in this case? Provide your answer below.
+SRS might under- or over-represent one grade by chance; stratified guarantees equal n per grade, reducing variance for grade comparisons.
+
+---
+
+7. DataVille has 10 neighborhoods. The town council wants to study recycling habits. They randomly select 3 neighborhoods and survey every household in those neighborhoods.
+
+a) What sampling method is this?
+Cluster sampling (clusters = neighborhoods; select 3 clusters, survey all within)
+
+b) Why is cluster sampling useful here?
+It’s cost-effective (travel/time savings) and operationally simpler to cover whole neighborhoods.
+
+```{r}
+set.seed(42)
+neighborhoods <- rep(1:10, each = 100)  # 100 households per neighborhood
+households <- data.frame(
+  ID = 1:1000,
+  neighborhood = neighborhoods
+)
+chosen_clusters <- sample(1:10, 3, replace = FALSE)
+cluster_sample <- subset(households, neighborhood %in% chosen_clusters)
+
+chosen_clusters
+nrow(cluster_sample)  # should be 300 households
+head(cluster_sample)
+```
+
+What is a potential drawback of cluster sampling compared to stratified sampling? Provide your answer below.
+If chosen neighborhoods aren’t typical (intra-cluster similarity is high), estimates can be biased or have higher variance; you get less within-town diversity than stratified.
+
+---
+
+8. Bean There Café wants to estimate weekly coffee spending in DataVille. Assume population values = 1 to 100 dollars.
+
+a) Take 30 samples of size 5
+b) Compute each sample mean
+c) Store in means_5
+
+```{r}
+set.seed(42)
+population <- 1:100
+means_5 <- replicate(30, mean(sample(population, 5, replace = TRUE)))
+means_5
+length(means_5)  # 30
+```
+
+Why do the sample means differ from one another? What concept does this illustrate? Provide your answer below.
+Random samples vary. This is sampling variability. The distribution of those means forms a sampling distribution.
+
+---
+
+9. Using means_5 from Q8, calculate the standard error:
+
+```{r}
+# Empirical standard error ≈ sd of the sample means
+SE_5 <- sd(means_5)
+SE_5
+
+```
+
+Why does this value represent the standard error of the mean? What does a larger standard error tell us? Provide your answer below.
+The standard error of the mean is the typical distance between a sample mean and the true population mean. Larger SE = more spread in sample means = less precise estimates.
+
+---
+
+10. Use the same population (1:100).
+
+a) Create means_5: 30 sample means with n = 5
+b) Create means_30: 30 sample means with n = 30
+c) Compare summaries
+
+```{r}
+set.seed(42)
+population <- 1:100
+
+# a) means_5
+means_5  <- replicate(30, mean(sample(population, 5,  replace = TRUE)))
+
+# b) means_30
+means_30 <- replicate(30, mean(sample(population, 30, replace = TRUE)))
+
+# c) summaries
+summary(means_5)
+summary(means_30)
+sd(means_5); sd(means_30)
+
+```
+
+Which set has more variability? Why? Which set is more normal-shaped? Why? How does this demonstrate the Central Limit Theorem? Provide your answer below.
+More variability and why - means_5—smaller n → larger SE (≈ σ/√n).
+Looks more normal and why - means_30—by the Central Limit Theorem, sample means tend toward normal as n increases, regardless of population shape.
+---
+
+11. The DataVille Gym wants to study the average number of weekly visits residents make.
+You simulate two sampling distributions:
+a) means_5 = 30 sample means with n = 5
+b) means_30 = 30 sample means with n = 30
+
+Now the gym wants to see the difference visually. Run the code below to create two histograms side-by-side to compare the sampling distributions.
+
+```{r}
+library(ggplot2)
+
+ggplot(data.frame(means_5), aes(x = means_5)) +
+  geom_histogram(binwidth = 2, fill = "lightblue") +
+  ggtitle("Sample Means (n = 5)")
+
+ggplot(data.frame(means_30), aes(x = means_30)) +
+  geom_histogram(binwidth = 2, fill = "lightgreen") +
+  ggtitle("Sample Means (n = 30)")
+```
+
+Which histogram looks more normal? Which is more narrow (less spread)? What role does sample size play? Provide your answer below.
+More normal: the n = 30 histogram.
+
+More narrow (less spread): n = 30—bigger samples shrink SE.
+
+Role of sample size: larger n reduces variability of the mean and makes the sampling distribution closer to normal.
+
+---
+
+12. The town council wants to estimate the average commute time in DataVille.
+You know the population standard deviation is 12 minutes.
+
+They are deciding between:
+a) Small survey (n = 5 residents)
+b) Large survey (n = 100 residents)
+
+They ask you:
+“How much more accurate is the large survey?”
+
+Calculate the theoretical standard error for n = 5 and n = 100
+
+Note: 
+
+- sigma <- 12: We are told the population standard deviation is 12 minutes. We store that value in a variable called sigma.
+- n1 <- 5 and n2 <- 100: These are the two different sample sizes we want to compare: a small sample (5 people) and a large sample (100 people).
+- SE_n1 <- sigma / sqrt(n1): This uses the standard error formula:
+    - Standard Error = (population standard deviation) / √(sample size)
+    - This calculates the standard error when sample size is 5.
+- SE_n2 <- sigma / sqrt(n2): This calculates the standard error when sample size is 100.
+
+```{r}
+sigma <- 12   # population standard deviation
+
+n1 <- 5
+n2 <- 100
+
+# Standard error formulas
+SE_n1 <- sigma / sqrt(n1)
+SE_n2 <- sigma / sqrt(n2)
+
+SE_n1
+SE_n2
+```
+
+Which sample size gives a smaller standard error? Explain in plain language what a smaller standard error means. How does this relate to confidence intervals and accuracy of estimates? Why is a large sample size preferred in real-world studies? Provide your answer below.
+Smaller SE: n = 100 → 1.2 (vs ≈5.366 for n = 5).
+
+Smaller SE means our sample mean is more tightly clustered around the true population mean—so our estimate is more precise.
+
+Confidence intervals: smaller SE → narrower CIs → more accurate/consistent estimates.
+
+Why large n in the real world: improves precision, power, and reliability; reduces the role of random noise and makes findings more defensible for decisions.
+
